@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://featureassets.org/v1/initialize; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Grove • Dubai market</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--ink:#103f32;--offer:#095541;--lime:#e0fc91;--line:#dae4d9}
+body{margin:0;background:#fafbf6;color:var(--ink);font:16px Arial,sans-serif}
+button,a,input{font:inherit;color:inherit}button,a{cursor:pointer;border:0;text-decoration:none;font-weight:700;border-radius:28px;padding:12px 19px;background:#edf3ea;display:inline-block}
+button:hover,a:hover{filter:brightness(.93)}button:focus-visible,a:focus-visible{outline:3px solid orange}
+header,nav,main{max-width:1190px;margin:auto;padding:0 32px}
+header,nav,footer,#profile,#lines div,#invoice p{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{min-height:86px}.brand{font:bold 39px Georgia;letter-spacing:-3px}.brand:before{content:"";display:inline-block;width:24px;height:30px;border-radius:100% 0 100% 0;background:#f97636;margin-right:6px}
+small{display:block;color:#64786f;font-size:14px;line-height:1.6}
+#login{display:grid;grid-template-columns:1fr 1fr;max-width:960px;margin:6vh auto;background:white;border-radius:30px;overflow:hidden;border:1px solid var(--line);box-shadow:0 18px 70px #1734280a}
+.panel{padding:52px 42px}.picture{background:#e1f1ce;display:grid;place-items:center;overflow:hidden;position:relative}
+.picture:before,.heroArt:before{content:"";position:absolute;width:85%;aspect-ratio:1;border-radius:50%;background:#fff7de}
+.fruit{aspect-ratio:1;background:url(data:image/jpeg;base64,PHOTO) no-repeat;background-size:300% 300%;mix-blend-mode:multiply}
+.picture .fruit,.heroArt .fruit{width:80%;position:relative;transform:rotate(-7deg)}
+h1,h2,h3,p{margin:0}h1,h2{font:normal clamp(36px,4.4vw,66px)/1.02 Georgia;letter-spacing:-.045em}h2{font-size:36px}
+.panel h1{font-size:46px;margin:16px 0}.panel p{line-height:1.5;margin-bottom:24px}
+label{font-size:14px;font-weight:bold}input,.primary{width:100%;border-radius:14px;padding:16px}
+input{border:1px solid #bdcebf;margin:8px 0 12px}.primary,#basket{background:var(--ink);color:white}
+.panel small{margin:20px 0 8px}.pair{display:flex;gap:8px}.pair button{flex:1;font-size:14px;padding:12px 2px}
+#loading{padding:4rem 0}#error{color:#aa3200}
+nav{padding:15px 0;border-top:1px solid var(--line);font-size:14px}
+#count{background:var(--lime);color:var(--ink);padding:3px 8px;border-radius:30px;margin-left:8px}
+.hero{display:flex;align-items:center;justify-content:space-between;background:var(--offer);color:white;border-radius:28px;overflow:hidden;position:relative}
+.copy{padding:36px 5%;width:64%;z-index:1}.copy h1{margin:15px 0}.copy p{line-height:1.5}.copy a{background:var(--lime);color:var(--ink);margin-top:22px}
+b{font-size:12px;text-transform:uppercase;letter-spacing:2px}
+.heroArt{position:absolute;right:2%;width:35%;display:grid;place-items:center;transform:rotate(12deg)}.heroArt:before{width:112%;background:#ffe3a8}
+#fresh{margin:34px 0 18px}
+#products{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:60px}
+article{background:white;padding:18px;border:1px solid var(--line);border-radius:22px}article .fruit{width:71%;margin:0 auto 16px}
+footer{font-weight:bold;margin-top:16px}footer button{font-size:14px;padding:10px 14px}
+dialog{padding:28px;border:0;color:inherit;border-radius:22px;width:min(440px,95vw)}dialog::backdrop{background:#06281f77}
+#drawer{margin:auto 0 auto auto;height:100dvh;max-height:100dvh;border-radius:24px 0 0 24px}#close{float:right}
+#lines div,#invoice p,#meter,#empty,dialog p{margin:20px 0}#lines span{flex:1;font-weight:bold}
+#lines div{padding-bottom:16px;border-bottom:1px solid var(--line)}
+progress{accent-color:var(--offer);width:100%}#meter{padding:16px;background:#eff5df;border-radius:14px}
+@media(max-width:850px){#products{grid-template-columns:repeat(2,1fr)}.panel{padding:24px}header,main{padding:0 15px}.brand{font-size:32px}#profile{font-size:13px}#out{padding:9px}footer{flex-wrap:wrap;gap:6px}article{padding:12px}#products{gap:8px}}
+@media(max-width:620px){#login{display:block;margin:6px auto}.picture{height:145px}.picture .fruit{width:145px}.panel h1{font-size:35px}.copy{width:100%;padding:24px}.copy h1{width:75%}.heroArt{right:-10%;top:14%}.copy p{width:78%;font-size:14px}nav{font-size:12px}#basket{padding:10px}#profile small{font-size:11px}h3{font-size:16px}}
+</style>
+<header><div class="brand">Grove</div><div id="profile" hidden><div>SE_Team<small id="who"></small></div><button id="out">Sign out</button></div></header>
+<main>
+<form id="login"><div class="picture"><div class="fruit"></div></div>
+<div class="panel"><b>Dubai • Fresh market</b><h1>Welcome to Grove</h1><p>Choose a shopper to see today’s selection.</p>
+<label for="id">Demo shopper ID</label><input id="id" autocomplete="off" placeholder="Enter a synthetic ID" maxlength="40">
+<div id="error" role="alert"></div><button class="primary">Continue →</button>
+<small>Quick sign in</small><div class="pair"><button value="SE_demo_007">SE_demo_007</button><button value="SE_demo_008">SE_demo_008</button></div><small>Demo only. No password or personal details.</small></div></form>
+<section id="loading" hidden><p id="status" role="status">Loading your market…</p><button id="retry" hidden>Retry</button></section>
+<section id="shop" hidden><nav>Dubai, UAE · Delivery today<button id="basket">Basket <span id="count">0</span></button></nav>
+<div class="hero"><div class="copy"><b id="deal"></b><h1 id="title"></h1><p id="limit"></p><a id="cta" href="#fresh"></a></div><div class="heroArt"><div class="fruit"></div></div></div>
+<h2 id="fresh">Fresh picks</h2><div id="products"></div></section>
+<dialog id="drawer"><button id="close">Close</button><h2>Basket</h2><p id="empty">Your basket is empty.</p><div id="meter" hidden><p id="remaining"></p><progress max="100" id="track"></progress></div>
+<div id="lines"></div><div id="invoice"><p>Subtotal<span id="subtotal"></span></p><p id="savingRow">Savings<span id="savings"></span></p><p>Delivery<span id="shipping"></span></p><p>Total<strong id="total"></strong></p><button id="checkout" class="primary">Complete demo order</button></div></dialog>
+<dialog id="done"><h2>Basket complete</h2><p>Demo only. No payment or order was sent.</p><button onclick="this.parentElement.close()">Continue shopping</button></dialog></main>
+<script>APPJS</script></html>

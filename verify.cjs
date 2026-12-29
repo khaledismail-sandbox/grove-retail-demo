@@ -6,6 +6,7 @@ async function verify(){
  if(!/^client-[a-zA-Z0-9_-]+$/.test(key||''))throw Error('Client SDK key required')
  const js=require('esbuild').buildSync({entryPoints:['app.js'],bundle:true,minify:true,write:false,define:{CLIENT_KEY:JSON.stringify(key)}}).outputFiles[0].text
  fs.mkdirSync('dist',{recursive:true})
+ fs.copyFileSync('power.html','dist/power.html')
  fs.writeFileSync('dist/index.html',fs.readFileSync('index.html','utf8').replace('PHOTO',fs.readFileSync('picks.jpg','base64')).replace('APPJS',()=>js))
  if(live){
   assert.equal(live,'https://khaledismail-sandbox.github.io/grove-retail-demo/')
@@ -13,6 +14,7 @@ async function verify(){
  }
  const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']})
  try{
+ await require('./verify-power.cjs')(browser,live)
  const context=await browser.newContext()
  const blocked=[]
  await context.route(/^https?:/,route=>{
@@ -31,6 +33,7 @@ async function verify(){
   assert.equal(response.status(),200)
   assert((await response.body()).equals(fs.readFileSync('dist/index.html')),'Published build mismatch')
  }
+ assert.equal(await p.getAttribute('a[href="power.html"]','href'),'power.html')
  if(n===9){await p.fill('#id','SE_demo_009');await p.press('#id','Enter')}else await p.click('button[value="SE_demo_00'+n+'"]')
  await p.waitForSelector('#shop:visible,#retry:visible',{timeout:20000})
  if(await p.isVisible('#retry'))throw Error((await p.getAttribute('#status','data-reason')).replaceAll(key,'[redacted]'))

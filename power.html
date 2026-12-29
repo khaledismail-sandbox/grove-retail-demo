@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:,">
+<title>Power calculator · Grove</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fafbf6;color:#103f32;font:16px/1.45 Arial,sans-serif;--lime:#e0fc91;--line:#dce5d9;font-variant-numeric:tabular-nums}
+main,header{width:min(1120px,92%);margin:auto}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:80px;border-bottom:1px solid var(--line)}
+a,button{color:inherit;text-decoration:none;font-weight:bold;cursor:pointer}
+button,.back{border:0;border-radius:40px;background:#eaf1e6;font-size:14px;padding:10px 16px}
+button:hover,.back:hover{background:var(--lime)}
+.brand{font:bold 38px Georgia;letter-spacing:-3px}
+.brand:before{content:"";display:inline-block;width:24px;height:30px;border-radius:100% 0;background:#f97636;margin-right:6px}
+h1,h2,p{margin:0}
+h1{font:normal clamp(37px,5vw,58px)/1.12 Georgia;letter-spacing:-.045em;margin:30px 0 6px}
+h2{font:bold 22px Georgia;letter-spacing:-.03em}
+.intro,small,details{color:#526b5f}
+.layout{display:grid;grid-template-columns: .92fr 1.08fr;gap:24px;margin:24px 0 16px}
+form,.result,.curve{border-radius:24px;padding:26px 30px}
+form,.curve{background:white;border:1px solid var(--line)}
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:20px 14px;margin:22px 0}
+label{font-size:14px;font-weight:bold;display:block}
+.field{position:relative;display:block;margin-top:7px}
+.field b{position:absolute;right:15px;top:11px;color:#526b5f;font-weight:400;font-size:16px;pointer-events:none}
+input,select{color:#103f32;font:normal 18px Arial;border:1px solid #bccec0;border-radius:11px;background:#fcfdf9;height:48px;width:100%;padding:0 12px;min-width:0} .inputs label,.layout>*{min-width:0} .inputs .field{width:100%}
+input{padding-right:28px}
+input[type=range]{height:19px;margin:10px 0 0;padding:0;accent-color:#105d43;cursor:pointer}
+:focus-visible{outline:3px solid #ee762d;outline-offset:2px}
+.target{grid-column:1/-1;background:#f0f6e9;border-radius:10px;padding:11px 14px;font-size:14px;margin-top:-7px}
+.split{padding-top:16px;border-top:1px solid var(--line)}
+small{display:block;font-size:13px;margin-top:9px}
+.result{background:#103f32;color:#fff}
+.result h2{color:var(--lime)}
+.stats{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;margin:18px 0}
+.stats strong{display:block;font:normal clamp(28px,4vw,48px) Georgia;letter-spacing:-.035em;overflow-wrap:anywhere}
+.stats span,.legend{font-size:14px;color:#d9ebe1}
+.bar{height:10px;border-radius:10px;background:#ff985e;overflow:hidden;margin-bottom:8px}
+#controlBar{background:var(--lime);height:100%}
+.legend{flex-wrap:wrap}.legend span:before{content:"";display:inline-block;border-radius:50%;background:var(--lime);width:9px;height:9px;margin-right:6px}
+.legend span+span:before{background:#ff985e}
+.curve{margin-top:16px;padding:22px 28px}
+#mde{color:#105d43;font:bold 26px Georgia}
+#chart{width:100%;height:124px;display:block;margin-top:6px}
+#caption{font-size:14px;color:#526b5f}
+details{padding:12px 0 30px;font-size:14px}
+summary{cursor:pointer;font-weight:bold;color:#103f32}
+details p{margin:10px 0;max-width:85ch}
+#error{color:#9b2c09;font-weight:bold;margin:10px 0}
+[hidden]{display:none!important}
+@media(max-width:840px){.layout{grid-template-columns:1fr}main,header{max-width:600px}}
+@media(max-width:500px){form,.result,.curve{padding:20px 16px}.inputs{gap:15px 9px}label,.legend{font-size:13px}.legend{flex-wrap:wrap}.row{gap:6px}h2{font-size:19px}button{padding:9px 12px}.inputs label{display:flex;flex-direction:column;justify-content:space-between}.curve .row{flex-wrap:wrap}.stats strong{font-size:30px}input,select{font-size:16px;padding-left:8px}.intro{font-size:15px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="./">Grove</a><a class="back" href="./">← Back to store</a></header>
+<main>
+<h1>Power calculator</h1>
+<p class="intro">Plan a conversion experiment. Change any value to see how many shoppers and days you’ll need.</p>
+<div class="layout">
+<form id="plan" novalidate>
+<div class="row"><h2>Test settings</h2><button type="reset">Reset example</button></div>
+<div class="inputs">
+<label>Baseline conversion<span class="field"><input id="base" type="number" min="0.01" max="99.99" step="any" value="10" required><b>%</b></span></label>
+<label>Target relative lift<span class="field"><input id="lift" type="number" min="0.01" step="any" value="10" required><b>%</b></span></label>
+<div class="target" id="target"></div>
+<label>Eligible users per day<span class="field"><input id="daily" type="number" min="1" max="100000000" value="2000" required></span></label>
+<label>Planning window<span class="field"><input id="windowDays" type="number" min="1" max="3650" value="14" required><b>days</b></span></label>
+<label>Confidence<span class="field"><select id="confidence"><option>90%</option><option selected>95%</option><option>99%</option></select></span></label>
+<label>Statistical power<span class="field"><select id="power"><option selected>80%</option><option>85%</option><option>90%</option><option>95%</option></select></span></label>
+</div>
+<label class="split" for="share"><span class="row"><span>Traffic split</span><span id="ratio"></span></span></label>
+<input type="range" id="share" min="10" max="90" step="5" value="50" aria-label="Treatment share in percent">
+<small>Count each eligible shopper once across both groups.</small>
+<p id="error" role="alert"></p>
+</form>
+<div id="outputs" aria-live="polite">
+<section class="result"><h2>Required sample</h2>
+<div class="stats"><div><strong id="total"></strong><span>Total shoppers</span></div><div><strong id="days"></strong><span>Days to enroll</span></div></div>
+<div class="bar"><div id="controlBar"></div></div>
+<div class="row legend"><span id="control"></span><span id="treatment"></span></div></section>
+<section class="curve"><div class="row"><h2>Minimum detectable lift</h2><span id="mde"></span></div>
+<p id="caption"></p>
+<svg id="chart" role="img" aria-label="Detectable relative lift by enrollment duration"></svg>
+<small id="insight"></small>
+</section>
+</div></div>
+<details><summary>How the estimates work</summary>
+<p>Example values only. This page calculates locally and sends no events. Changes here have no effect on live experiments or traffic.</p>
+<p>Relative lift compares the change with the starting rate. Moving from 10% to 11% is a 10% relative lift, or one percentage point. The planning window sets the sample available for the detectable lift calculation. It does not cap the target sample.</p>
+<p>We estimate a fixed-horizon, two-sided test of two independent conversion rates with a pooled null variance and separate alternative variances. Confidence sets the false positive rate. Power is the chance of detecting the target effect if it exists. We round each group up and allow time for both groups to fill at the selected split.</p>
+<p>These estimates assume steady traffic, one binary outcome per shopper and no multiple testing or sequential adjustments. Allow extra time for delayed conversions and weekly cycles. Small samples or rare conversions may need an exact test. Results may differ from a configured Statsig analysis.</p>
+</details>
+</main>
+<script>
+'use strict'
+const el=id=>document.getElementById(id), put=(id,s)=>el(id).textContent=s
+const fmt=n=>n.toLocaleString('en-US'), pct=n=>Number(n.toPrecision(4))+'%'
+const confidenceZ={'90%':1.6448536269514722,'95%':1.959963984540054,'99%':2.5758293035489004}
+const powerZ={'80%':.8416212335729143,'85%':1.0364333894937898,'90%':1.2815515655446004,'95%':1.6448536269514722}
+const variance=p=>p*(1-p)
+function sample(p,delta,w,z,b){
+ const pooled=p+w*delta
+ const n=((z*Math.sqrt(variance(pooled)/(w*(1-w)))+
+    b*Math.sqrt(variance(p)/(1-w)+variance(p+delta)/w))/delta)**2
+ return [Math.ceil(n*(1-w)),Math.ceil(n*w)]
+}
+function calculate(){
+ const [p,lift,daily,horizon,w]=['base','lift','daily','windowDays','share'].map(k=>el(k).valueAsNumber/(k==='daily'||k==='windowDays'?1:100))
+ const z=confidenceZ[el('confidence').value],b=powerZ[el('power').value]
+ put('ratio',Math.round(100-100*w)+'% control · '+Math.round(100*w)+'% treatment')
+ function invalid(s){put('error',s);el('outputs').hidden=true;put('target','Enter valid settings to see the target.')}
+ if(!el('base').validity.valid)return invalid('Use a baseline between 0.01% and 99.99%.')
+ if(!el('lift').validity.valid||p+p*lift>=1-1e-14)return invalid('Use a lift of at least 0.01% with a target below 100%.')
+ if(!el('daily').validity.valid)return invalid('Enter 1 to 100,000,000 daily users in whole numbers.')
+ if(!el('windowDays').validity.valid)return invalid('Choose 1 to 3,650 whole days.')
+ const [a,t]=sample(p,p*lift,w,z,b)
+ if(!Number.isSafeInteger(a+t))return invalid('Choose a larger lift for a reliable estimate.')
+ const duration=(x,y)=>Math.ceil(Math.max(x*100/(100-Math.round(100*w)),y*100/Math.round(100*w))/daily)
+ const days=duration(a,t)
+ el('outputs').hidden=false;put('error','')
+ put('target','Conversion  '+pct(100*p)+' → '+pct(100*p*(1+lift))+'  (+'+pct(100*p*lift).slice(0,-1)+' pp)')
+ put('total',fmt(a+t));put('days',fmt(days));put('control','Control  '+fmt(a));put('treatment','Treatment  '+fmt(t))
+ el('controlBar').style.width=(100-w*100)+'%'
+ function minimum(d){
+  let lo=0,hi=1-p
+  if(duration(...sample(p,hi,w,z,b))>d)return null
+  for(let i=0;i<54;i++){
+   const mid=(lo+hi)/2
+   if(duration(...sample(p,mid,w,z,b))<=d)hi=mid
+   else lo=mid
+  }
+  return hi/p*100
+ }
+ const m=minimum(horizon)
+ put('mde',m===null?'—':'+'+pct(m))
+ put('caption',m===null?'Too little traffic to estimate a lift in this window.':fmt(daily*horizon)+' shoppers in '+horizon+' days · '+pct(p*100)+' → '+pct(p*(100+m)))
+ const rare=Math.min(a*p,a*(1-p),t*p*(1+lift),t*(1-p*(1+lift)),daily*horizon*Math.min(w,1-w)*Math.min(p,1-p))<10
+ put('insight',(days<=horizon?'Your target fits this window.':'Allow '+fmt(days-horizon)+' more day'+(days-horizon===1?'':'s')+' for your target.')+(rare?' Low expected counts. Treat estimates with caution.':''))
+ draw(horizon,minimum)
+}
+function draw(h,minimum){
+ const svg=el('chart'),width=svg.clientWidth
+ const first=Math.max(1,Math.round(h/2)),last=h*2
+ const points=[]
+ const samples=new Set([first,h,last])
+ for(let i=1;i<80;i++)samples.add(Math.round(first+(last-first)*i/80))
+ for(const d of [...samples].sort((a,b)=>a-b)){const m=minimum(d);if(m!==null)points.push([d,m])}
+ svg.replaceChildren()
+ if(points.length<2)return
+ const x=d=>32+(d-first)/(last-first)*(width-64),y=m=>28+49*(points[0][1]-m)/(points[0][1]-points.at(-1)[1]||1)
+ const path=points.map(([d,m],i)=>(i?'L':'M')+x(d)+' '+y(m)).join(' ')
+ let html='<path d="'+path+' L'+x(last)+' 94 H'+x(points[0][0])+' Z" fill="#edf5df"/><path d="'+path+'" stroke="#217255" stroke-width="2.5" fill="none"/>'
+ for(const d of new Set([first,h,last])){
+  const m=minimum(d);if(m===null)continue
+  html+='<g transform="translate('+x(d)+' 0)" text-anchor="middle" font-size="12" fill="#103f32"><path stroke="#a7bea8" stroke-dasharray="3 3" d="M0 '+y(m)+' V94"/><circle cy="'+y(m)+'" r="5" fill="'+(d===h?'#f97636':'#217255')+'"/><text y="'+(y(m)-12)+'" font-weight="bold">'+pct(m)+'</text><text y="113">'+d+'d</text></g>'
+ }
+ svg.innerHTML=html
+}
+el('plan').oninput=calculate
+el('plan').onreset=()=>requestAnimationFrame(calculate)
+el('plan').onsubmit=e=>e.preventDefault()
+window.addEventListener('resize',calculate)
+calculate()
+</script>
+</body></html>
